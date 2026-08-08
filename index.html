@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Galeria Offline ✨</title>
+    <style>
+        /* ANIMAÇÃO DE BRILHO COLORIDO PISCANDO */
+        @keyframes brilhoColorido {
+            0% { color: #00ff00; text-shadow: 0 0 5px #00ff00, 0 0 10px #00ff00, 0 0 20px #00ff00; }
+            25% { color: #00aaff; text-shadow: 0 0 5px #00aaff, 0 0 10px #00aaff, 0 0 20px #00aaff; }
+            50% { color: #ffff00; text-shadow: 0 0 5px #ffff00, 0 0 10px #ffff00, 0 0 20px #ffff00; }
+            75% { color: #ff00ff; text-shadow: 0 0 5px #ff00ff, 0 0 10px #ff00ff, 0 0 20px #ff00ff; }
+            100% { color: #00ff00; text-shadow: 0 0 5px #00ff00, 0 0 10px #00ff00, 0 0 20px #00ff00; }
+        }
+
+        /* BRILHO NO BOTÃO E BORDA */
+        @keyframes brilhoBorda {
+            0% { box-shadow: 0 0 5px #00ff00, inset 0 0 5px #00ff00; border-color: #00ff00; }
+            25% { box-shadow: 0 0 5px #00aaff, inset 0 0 5px #00aaff; border-color: #00aaff; }
+            50% { box-shadow: 0 0 5px #ffff00, inset 0 0 5px #ffff00; border-color: #ffff00; }
+            75% { box-shadow: 0 0 5px #ff00ff, inset 0 0 5px #ff00ff; border-color: #ff00ff; }
+            100% { box-shadow: 0 0 5px #00ff00, inset 0 0 5px #00ff00; border-color: #00ff00; }
+        }
+
+        /* BRILHO DE FUNDO SUAVE */
+        @keyframes brilhoFundo {
+            0% { background-color: rgba(0,255,0,0.05); }
+            25% { background-color: rgba(0,170,255,0.05); }
+            50% { background-color: rgba(255,255,0,0.05); }
+            75% { background-color: rgba(255,0,255,0.05); }
+            100% { background-color: rgba(0,255,0,0.05); }
+        }
+
+        :root {
+            --fundo: #050510;
+            --fundo-card: rgba(10,10,30,0.8);
+            --texto: #fff;
+            --texto-secundario: #aaa;
+            --destaque: #00ff88;
+            --borda: #00ffaa;
+            --botao: linear-gradient(90deg, #00ff44, #00eeff, #ffdd00, #ff22ff);
+        }
+        .tema-claro {
+            --fundo: #f0fff8;
+            --fundo-card: rgba(255,255,255,0.9);
+            --texto: #000;
+            --texto-secundario: #555;
+            --destaque: #008844;
+            --borda: #00cc66;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: sans-serif; }
+        body { 
+            background: var(--fundo); 
+            min-height: 100vh; 
+            color: var(--texto); 
+            padding: 15px; 
+            transition: background 0.3s;
+            animation: brilhoFundo 4s linear infinite;
+        }
+
+        /* TÍTULO BRILHANDO */
+        h1, h2, h3 {
+            animation: brilhoColorido 2s linear infinite !important;
+            font-weight: bold;
+        }
+
+        /* TODOS OS TEXTOS E NOMES BRILHANDO */
+        .nome-video, .caixa-senha input, .modal input, .item-config span {
+            animation: brilhoColorido 3s linear infinite;
+            font-weight: 600;
+        }
+
+        /* TELA DE SENHA */
+        #telaSenha {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--fundo); display: flex; flex-direction: column;
+            align-items: center; justify-content: center; z-index: 9999;
+        }
+        #telaSenha.escondida { display: none; }
+        .caixa-senha {
+            background: var(--fundo-card); 
+            border: 2px solid #00ff88;
+            border-radius: 20px; padding: 35px; width: 90%; max-width: 360px;
+            animation: brilhoBorda 2s linear infinite;
+        }
+        .caixa-senha h2 { text-align: center; margin-bottom: 25px; }
+        .caixa-senha input {
+            width: 100%; padding: 15px; font-size: 18px; text-align: center;
+            border: 2px solid; border-radius: 10px;
+            background: rgba(0,0,0,0.5); color: #fff; margin-bottom: 15px; outline: none;
+            animation: brilhoBorda 2s linear infinite, brilhoColorido 3s linear infinite;
+        }
+        .caixa-senha button {
+            width: 100%; padding: 14px; border: none; border-radius: 10px;
+            background: var(--botao); color: #fff; font-size: 17px; font-weight: bold; cursor: pointer;
+            animation: brilhoColorido 2s linear infinite, brilhoBorda 2s linear infinite;
+            background-size: 400% 100%;
+            transition: transform 0.2s;
+        }
+        .caixa-senha button:active { transform: scale(0.95); }
+        .erro-senha { color: #ff4444; text-align: center; margin-top: 10px; display: none; }
+
+        /* CABEÇALHO */
+        .cabecalho { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-top: 10px; }
+        .cabecalho h1 { font-size: 24px; }
+        .btn-config {
+            background: var(--fundo-card); 
+            border: 2px solid;
+            color: #fff; width: 42px; height: 42px; border-radius: 50%;
+            font-size: 20px; cursor: pointer;
+            animation: brilhoBorda 2s linear infinite, brilhoColorido 2s linear infinite;
+        }
+
+        /* BOTÃO ADICIONAR BRILHANDO FORTE */
+        .caixa-botao { display: flex; justify-content: center; margin-bottom: 25px; }
+        .btn-adicionar {
+            background: var(--botao); 
+            border: 2px solid;
+            border-radius: 50px;
+            padding: 15px 40px; color: #fff; font-size: 17px; font-weight: bold; cursor: pointer;
+            display: flex; align-items: center; gap: 10px;
+            animation: brilhoColorido 1.5s linear infinite, brilhoBorda 1.5s linear infinite;
+            background-size: 400% 100%;
+            transition: transform 0.2s;
+        }
+        .btn-adicionar:active { transform: scale(0.95); }
+        #inputVideos { display: none; }
+
+        /* GALERIA */
+        .galeria {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px; padding-bottom: 30px;
+        }
+        .cartao-video {
+            background: var(--fundo-card); 
+            border: 2px solid;
+            border-radius: 15px; overflow: hidden;
+            position: relative;
+            animation: brilhoBorda 3s linear infinite;
+            transition: transform 0.3s;
+        }
+        .cartao-video:active { transform: scale(0.97); }
+        .thumbnail {
+            width: 100%; height: 100px; background: #000;
+            display: flex; align-items: center; justify-content: center; cursor: pointer;
+        }
+        .thumbnail video { width: 100%; height: 100%; object-fit: cover; }
+        .icone-play {
+            position: absolute; font-size: 35px; 
+            background: rgba(0,0,0,0.6); border-radius: 50%;
+            width: 45px; height: 45px; display: flex; align-items: center; justify-content: center;
+            pointer-events: none;
+            animation: brilhoColorido 1.5s linear infinite;
+        }
+        .info-video { padding: 10px; background: rgba(0,0,0,0.5); }
+        .nome-video {
+            font-size: 13px;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            text-align: center; font-weight: bold;
+        }
+        .btn-opcoes {
+            position: absolute; top: 5px; right: 5px; width: 28px; height: 28px;
+            background: rgba(0,0,0,0.7); border-radius: 50%; 
+            border: 1px solid #00ffaa;
+            color: #fff; font-size: 18px; cursor: pointer; z-index: 10;
+            animation: brilhoColorido 2s linear infinite;
+        }
+        .sem-videos {
+            text-align: center; padding: 60px 20px; 
+            animation: brilhoColorido 3s linear infinite;
+            grid-column: 1 / -1;
+        }
+
+        /* CAIXA DE NOME BRILHANDO */
+        .fundo-modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); z-index: 100; display: none;
+            align-items: center; justify-content: center;
+        }
+        .modal {
+            background: var(--fundo-card); 
+            border: 2px solid;
+            border-radius: 15px; padding: 25px; width: 90%; max-width: 340px;
+            animation: brilhoBorda 2s linear infinite;
+        }
+        .modal h3 { margin-bottom: 15px; text-align: center; font-size: 20px; }
+        .modal input {
+            width: 100%; padding: 14px; font-size: 17px; 
+            border: 2px solid;
+            border-radius: 10px; background: rgba(0,0,0,0.5); color: #fff;
+            margin-bottom: 18px; outline: none; text-align: center;
+            animation: brilhoBorda 2s linear infinite, brilhoColorido 3s linear infinite;
+        }
+        .modal-botoes { display: flex; gap: 12px; }
+        .modal button { flex: 1; padding: 14px; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        .btn-cancelar { background: #222; color: #ff6666; border: 2px solid #ff4444; animation: brilhoColorido 2.5s linear infinite; }
+        .btn-ok { 
+            background: var(--botao); color: #fff; 
+            animation: brilhoColorido 1.5s linear infinite, brilhoBorda 1.5s linear infinite;
+            background-size: 400% 100%;
+        }
+
+        /* MENU OPÇÕES */
+        .fundo-escuro {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); z-index: 199; display: none;
+        }
+        .menu-opcoes {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: var(--fundo-card); 
+            border: 2px solid;
+            border-radius: 15px;
+            padding: 25px; z-index: 200; display: none; min-width: 250px;
+            animation: brilhoBorda 2s linear infinite;
+        }
+        .menu-opcoes h3 { margin-bottom: 15px; text-align: center; }
+        .menu-opcoes button {
+            width: 100%; padding: 12px; margin: 5px 0; 
+            border: 2px solid;
+            border-radius: 8px;
+            font-size: 15px; cursor: pointer; font-weight: bold;
+            animation: brilhoColorido 2s linear infinite;
+        }
+        .btn-excluir { background: #330000; border-color: #ff3333; }
+        .btn-fechar { background: #222; border-color: #666; margin-top: 10px; }
+
+        /* CONFIGURAÇÕES */
+        #telaConfig {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--fundo); z-index: 300; display: none; padding: 20px;
+        }
+        .cab-config { display: flex; align-items: center; justify-content: space-between; margin-bottom: 30px; }
+        .cab-config h2 { font-size: 22px; }
+        .btn-voltar { background: transparent; border: none; font-size: 26px; cursor: pointer; animation: brilhoColorido 2s linear infinite; }
+        .item-config {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 18px 0; border-bottom: 1px solid #00ff88; cursor: pointer;
+        }
+        .seta { animation: brilhoColorido 2s linear infinite; font-size: 20px; }
+        .interruptor {
+            width: 52px; height: 28px; background: #222; 
+            border: 2px solid;
+            border-radius: 30px; position: relative;
+            animation: brilhoBorda 2s linear infinite;
+        }
+        .interruptor.ativo { background: #00ff88; }
+        .interruptor::after {
+            content: ''; position: absolute; width: 22px; height: 22px;
+            background: #fff; border-radius: 50%; top: 1px; left: 2px; transition: 0.3s;
+        }
+        .interruptor.ativo::after { left: 26px; }
+
+        /* SENHA CONFIG */
+        #telaConfigSenha {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--fundo); z-index: 400; display: none; padding: 20px;
+        }
+        .input-senha-grande {
+            width: 100%; padding: 15px; font-size: 18px; text-align: center;
+            border: 2px solid;
+            border-radius: 10px;
+            background: rgba(0,0,0,0.5); color: #fff; margin-bottom: 15px; outline: none;
+            animation: brilhoBorda 2s linear infinite, brilhoColorido 3s linear infinite;
+        }
+        .botoes-senha { display: flex; gap: 10px; margin-top: 10px; }
+        .botoes-senha button { flex: 1; padding: 14px; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        .btn-remover-senha { 
+            background: rgba(50,0,0,0.5); 
+            border: 2px solid #ff4444; 
+            color: #ff6666;
+            margin-top: 15px; width: 100%; padding: 12px; border-radius: 10px;
+            font-size: 15px; font-weight: bold; cursor: pointer;
+            animation: brilhoColorido 2s linear infinite;
+        }
+
+        /* TELA DE VÍDEO */
+        .tela-video {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000; z-index: 500; display: none; flex-direction: column;
+            align-items: center; justify-content: center;
+        }
+        .tela-video video { width: 100%; max-height: 80%; }
+        .btn-fechar-video {
+            position: absolute; top: 15px; right: 15px;
+            background: #220000; 
+            border: 2px solid #ff4444;
+            color: #ff6666; 
+            padding: 10px 20px; border-radius: 8px;
+            font-size: 16px; font-weight: bold; cursor: pointer;
+            animation: brilhoColorido 2s linear infinite;
+        }
+    </style>
+</head>
+<body>
+
+<!-- TELA DE SENHA -->
+<div id="telaSenha">
+    <div class="caixa-senha">
+        <h2>🔒 Digite a Senha</h2>
+        <input type="password" id="inputSenha" placeholder="Senha..." onkeypress="if(event.key==='Enter') verificarSenha()">
+        <button onclick="verificarSenha()">🔓 Desbloquear</button>
+        <div class="erro-senha" id="erroSenha">Senha incorreta! ❌</div>
+    </div>
+</div>
+
+<!-- TELA PRINCIPAL -->
+<div id="conteudo" style="display:none;">
+    <div class="cabecalho">
+        <h1>🎬 Galeria Offline ✨</h1>
+        <button class="btn-config" onclick="abrirConfig()">⚙️</button>
+    </div>
+
+    <div class="caixa-botao">
+        <button class="btn-adicionar" onclick="document.getElementById('inputVideos').click()">
+            ➕ Adicionar Vídeo ✨
+        </button>
+    </div>
+    <input type="file" id="inputVideos" accept="video/*" onchange="selecionarArquivo(event)">
+
+    <div class="galeria" id="galeria">
+        <div class="sem-videos" id="semVideos">
+            📁<br>Nenhum vídeo ainda 😢<br>Adicione acima! ✨
+        </div>
+    </div>
+</div>
+
+<!-- CAIXA: ESCREVE O NOME → APERTA OK → VAI PRA GALERIA -->
+<div class="fundo-modal" id="modalNome">
+    <div class="modal">
+        <h3>📝 Nome do Vídeo ✨</h3>
+        <input type="text" id="nomeVideoInput" placeholder="Digite o nome..." onkeypress="if(event.key==='Enter') confirmarNome()">
+        <div class="modal-botoes">
+            <button class="btn-cancelar" onclick="cancelarNome()">✖ Cancelar</button>
+            <button class="btn-ok" onclick="confirmarNome()">✅ OK ✨</button>
+        </div>
+    </div>
+</div>
+
+<!-- MENU OPÇÕES -->
+<div class="fundo-escuro" id="fundoEscuro" onclick="fecharMenu()"></div>
+<div class="menu-opcoes" id="menuOpcoes">
+    <h3>⚙️ Opções ✨</h3>
+    <button class="btn-excluir" onclick="excluirVideo()">🗑️ Excluir Vídeo</button>
+    <button class="btn-fechar" onclick="fecharMenu()">✖ Fechar</button>
+</div>
+
+<!-- CONFIGURAÇÕES -->
+<div id="telaConfig">
+    <div class="cab-config">
+        <button class="btn-voltar" onclick="fecharConfig()">◀</button>
+        <h2>⚙️ Configurações ✨</h2>
+    </div>
+    <div class="item-config" onclick="alternarTema()">
+        <span>🌙 Tema Claro / Escuro</span>
+        <div class="interruptor" id="interruptorTema"></div>
+    </div>
+    <div class="item-config" onclick="abrirConfigSenha()">
+        <span>🔒 Senha de Acesso</span>
+        <span class="seta">›</span>
+    </div>
+</div>
+
+<!-- SENHA -->
+<div id="telaConfigSenha">
+    <div class="cab-config">
+        <button class="btn-voltar" onclick="fecharConfigSenha()">◀</button>
+        <h2>🔒 Senha de Acesso ✨</h2>
+    </div>
+    <div id="areaSenhaNova">
+        <input type="password" class="input-senha-grande" id="novaSenha1" placeholder="Digite a senha...">
+        <input type="password" class="input-senha-grande" id="novaSenha2" placeholder="Repita a senha...">
+        <div class="botoes-senha">
+            <button class="btn-cancelar" onclick="fecharConfigSenha()">✖ Cancelar</button>
+            <button class="btn-ok" onclick="salvarSenha()">✅ Salvar Senha</button>
+        </div>
+    </div>
+    <div id="areaSenhaAtiva" style="display:none;">
+        <input type="password" class="input-senha-grande" id="senhaAtual" placeholder="Senha atual...">
+        <input type="password" class="input-senha-grande" id="novaSenhaAlt1" placeholder="Nova senha...">
+        <input type="password" class="input-senha-grande" id="novaSenhaAlt2" placeholder="Repita nova senha...">
+        <div class="botoes-senha">
+            <button class="btn-cancelar" onclick="fecharConfigSenha()">✖ Voltar</button>
+            <button class="btn-ok" onclick="alterarSenha()">✅ Alterar Senha</button>
+        </div>
+        <button class="btn-remover-senha" onclick="removerSenha()">🚫 Remover Senha</button>
+    </div>
+</div>
+
+<!-- TELA PRA ASSISTIR O VÍDEO -->
+<div class="tela-video" id="telaVideo">
+    <button class="btn-fechar-video" onclick="fecharVideo()">✖ Fechar</button>
+    <video id="playerVideo" controls autoplay></video>
+</div>
+
+<script>
+let videosSalvos = JSON.parse(localStorage.getItem('galeriaVideos') || '[]');
+let senhaSalva = localStorage.getItem('galeriaSenha') || '';
+let temaEscuro = localStorage.getItem('galeriaTema') !== 'claro';
+let arquivoAtual = null;
+let indiceAtual = -1;
+
+window.onload = function() {
+    aplicarTema();
+    atualizarInterruptorTema();
+    carregarTodosVideos();
+    atualizarVazio();
+    
+    if(senhaSalva && senhaSalva !== '') {
+        document.getElementById('telaSenha').classList.remove('escondida');
+    } else {
+        document.getElementById('telaSenha').classList.add('escondida');
+        document.getElementById('conteudo').style.display = 'block';
+    }
+};
+
+function arquivoParaBase64(arquivo, callback) {
+    const leitor = new FileReader();
+    leitor.onload = function(e) { callback(e.target.result); };
+    leitor.readAsDataURL(arquivo);
+}
+
+function selecionarArquivo(event) {
+    const arquivo = event.target.files[0];
+    if(!arquivo || !arquivo.type.startsWith('video/')) {
+        alert('⚠️ Escolha um arquivo de vídeo!');
+        return;
+    }
+    arquivoAtual = arquivo;
+    document.getElementById('nomeVideoInput').value = arquivo.name.replace(/\.[^/.]+$/, '');
+    document.getElementById('modalNome').style.display = 'flex';
+    document.getElementById('nomeVideoInput').focus();
+}
+
+function confirmarNome() {
+    const nome = document.getElementById('nomeVideoInput').value.trim();
+    if(!nome) { 
+        alert('⚠️ Digite um nome para o vídeo!'); 
+        document.getElementById('nomeVideoInput').focus();
+        return; 
+    }
+
+    arquivoParaBase64(arquivoAtual, function(urlBase64) {
+        videosSalvos.push({ url: urlBase64, nome: nome });
+        salvarLocal();
+        carregarVideo(urlBase64, nome, videosSalvos.length - 1);
+        atualizarVazio();
+        cancelarNome();
+        alert('✅ Adicionado! Clique no vídeo pra assistir! ✨');
+    });
+}
+
+function cancelarNome() {
+    document.getElementById('modalNome').style.display = 'none';
+    document.getElementById('nomeVideoInput').value = '';
+    arquivoAtual = null;
+    document.getElementById('inputVideos').value = '';
+}
+
+function carregarTodosVideos() {
+    document.getElementById('galeria').innerHTML = '';
+    videosSalvos.forEach((dados, i) => carregarVideo(dados.url, dados.nome, i));
+}
+
+function carregarVideo(url, nome, indice) {
+    document.getElementById('semVideos').style.display = 'none';
+    const galeria = document.getElementById('galeria');
+    const cartao = document.createElement('div');
+    cartao.className = 'cartao-video';
+    cartao.setAttribute('indice', indice);
+    cartao.innerHTML = `
+        <button class="btn-opcoes" onclick="abrirMenu(event, ${indice})">⋮</button>
+        <div class="thumbnail" onclick="reproduzirVideo(${indice})">
+            <video src="${url}" muted loop playsinline autoplay></video>
+            <div class="icone-play">▶</div>
+        </div>
+        <div class="info-video">
+            <div class="nome-video">📽️ ${nome}</div>
+        </div>
+    `;
+    galeria.appendChild(cartao);
+}
+
+function reproduzirVideo(indice) {
+    document.getElementById('playerVideo').src = videosSalvos[indice].url;
+    document.getElementById('telaVideo').style.display = 'flex';
+}
+
+function fecharVideo() {
+    document.getElementById('playerVideo').pause();
+    document.getElementById('playerVideo').src = '';
+    document.getElementById('telaVideo').style.display = 'none';
+}
+
+function abrirMenu(event, indice) {
+    event.stopPropagation();
+    indiceAtual = indice;
+    document.getElementById('fundoEscuro').style.display = 'block';
+    document.getElementById('menuOpcoes').style.display = 'block';
+}
+
+function fecharMenu() {
+    document.getElementById('fundoEscuro').style.display = 'none';
+    document.getElementById('menuOpcoes').style.display = 'none';
+    indiceAtual = -1;
+}
+
+function excluirVideo() {
+    if(confirm('🗑️ Tem certeza que quer EXCLUIR este vídeo?')) {
+        videosSalvos.splice(indiceAtual, 1);
+        salvarLocal();
+        carregarTodosVideos();
+    }
+    fecharMenu();
+}
+
+function salvarLocal() {
+    localStorage.setItem('galeriaVideos', JSON.stringify(videosSalvos));
+}
+
+function atualizarVazio() {
+    document.getElementById('semVideos').style.display = videosSalvos.length === 0 ? 'block' : 'none';
+}
+
+function verificarSenha() {
+    if(document.getElementById('inputSenha').value === senhaSalva) {
+        document.getElementById('telaSenha').classList.add('escondida');
+        document.getElementById('conteudo').style.display = 'block';
+        document.getElementById('inputSenha').value = '';
+        document.getElementById('erroSenha').style.display = 'none';
+    } else {
+        document.getElementById('erroSenha').style.display = 'block';
+        document.getElementById('inputSenha').value = '';
+    }
+}
+
+function abrirConfig() { document.getElementById('telaConfig').style.display = 'block'; }
+function fecharConfig() { document.getElementById('telaConfig').style.display = 'none'; }
+
+function alternarTema() {
+    temaEscuro = !temaEscuro;
+    localStorage.setItem('galeriaTema', temaEscuro ? 'escuro' : 'claro');
+    aplicarTema();
+    atualizarInterruptorTema();
+}
+function aplicarTema() {
+    if(!temaEscuro) document.body.classList.add('tema-claro');
+    else document.body.classList.remove('tema-claro');
+}
+function atualizarInterruptorTema() {
+    const sw = document.getElementById('interruptorTema');
+    if(!temaEscuro) sw.classList.add('ativo');
+    else sw.classList.remove('ativo');
+}
+
+function abrirConfigSenha() {
+    document.getElementById('telaConfig').style.display = 'none';
+    document.getElementById('telaConfigSenha').style.display = 'block';
+    if(senhaSalva && senhaSalva !== '') {
+        document.getElementById('areaSenhaNova').style.display = 'none';
+        document.getElementById('areaSenhaAtiva').style.display = 'block';
+    } else {
+        document.getElementById('areaSenhaNova').style.display = 'block';
+        document.getElementById('areaSenhaAtiva').style.display = 'none';
+    }
+}
+function fecharConfigSenha() {
+    document.getElementById('telaConfigSenha').style.display = 'none';
+    document.getElementById('telaConfig').style.display = 'block';
+}
+function salvarSenha() {
+    const s1 = document.getElementById('novaSenha1').value.trim();
+    const s2 = document.getElementById('novaSenha2').value.trim();
+    if(!s1) { alert('⚠️ Digite uma senha!'); return; }
+    if(s1 !== s2) { alert('❌ As senhas não coincidem!'); return; }
+    senhaSalva = s1;
+    localStorage.setItem('galeriaSenha', senhaSalva);
+    alert('✅ Senha SALVA! ✨');
+    fecharConfigSenha();
+}
+function alterarSenha() {
+    const atual = document.getElementById('senhaAtual').value.trim();
+    const n1 = document.getElementById('novaSenhaAlt1').value.trim();
+    const n2 = document.getElementById('novaSenhaAlt2').value.trim();
+    if(atual !== senhaSalva) { alert('❌ Senha atual incorreta!'); return; }
+    if(!n1) { alert('⚠️ Digite a nova senha!'); return; }
+    if(n1 !== n2) { alert('❌ Senhas não coincidem!'); return; }
+    senhaSalva = n1;
+    localStorage.setItem('galeriaSenha', senhaSalva);
+    alert('✅ Senha ALTERADA! ✨');
+    fecharConfigSenha();
+}
+function removerSenha() {
+    if(confirm('🚫 REMOVER senha?')) {
+        senhaSalva = '';
+        localStorage.removeItem('galeriaSenha');
+        alert('✅ Senha REMOVIDA! ✨');
+        fecharConfigSenha();
+    }
+}
+</script>
+</body>
+</html>
